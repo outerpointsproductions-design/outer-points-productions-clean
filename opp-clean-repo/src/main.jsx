@@ -434,6 +434,58 @@ function App(){
       <button type="submit">Send test sign-in link</button>
     </form>
   )}
+       {supabase &&
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
+    <form onSubmit={async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const first = String(fields.get('firstName') || '').trim();
+      const last = String(fields.get('lastName') || '').trim();
+      const display = String(fields.get('displayName') || '').trim();
+
+      if (!first || !last || !display || !fields.has('testAck')) {
+        window.alert('Fill in all three names and check the test box.');
+        return;
+      }
+
+      const button = form.querySelector('button');
+      button.disabled = true;
+      try {
+        const { data, error: authError } = await supabase.auth.getUser();
+        if (authError || !data?.user) {
+          window.alert('Open a fresh test sign-in link first, then try again.');
+          return;
+        }
+
+        const { error } = await supabase.from('viewer_registrations').insert({
+          user_id: data.user.id,
+          first_name: first,
+          last_name: last,
+          display_name: display,
+          rules_version: 'preview-test-v1',
+          rules_accepted_at: new Date().toISOString(),
+        });
+
+        if (error) {
+          window.alert(error.message);
+          return;
+        }
+
+        form.reset();
+        window.alert('Test registration saved.');
+      } finally {
+        button.disabled = false;
+      }
+    }}>
+      <p><label>Test first name <input name="firstName" required /></label></p>
+      <p><label>Test last name <input name="lastName" required /></label></p>
+      <p><label>Test display name <input name="displayName" required /></label></p>
+      <p><label><input type="checkbox" name="testAck" required /> This is a test registration</label></p>
+      <button type="submit">Save test registration</button>
+    </form>
+  )}
         <fieldset
   disabled
   style={{
