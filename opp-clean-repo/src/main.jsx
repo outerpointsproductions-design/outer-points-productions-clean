@@ -411,7 +411,19 @@ function App(){
         <h1>Badger KO — Race for the Jersey</h1>
         <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
                 <p>Registration preview only. Nothing entered here is saved.</p>
-        <fieldset disabled>
+        <fieldset
+  disabled
+  style={{
+    width: '100%',
+    maxWidth: '480px',
+    minWidth: 0,
+    boxSizing: 'border-box',
+    padding: '16px',
+    margin: '16px 0',
+    border: '1px solid #aeb9c8',
+    borderRadius: '12px'
+  }}
+>
           <legend>Viewer registration</legend>
           <p><label>First name <input type="text" autoComplete="given-name" /></label></p>
           <p><label>Last name <input type="text" autoComplete="family-name" /></label></p>
