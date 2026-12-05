@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Play, Trophy, Calendar, Users, Radio, Star, Mail, Camera, Handshake, ChevronRight } from 'lucide-react';
 import './styles.css';
-
+import { supabase } from './supabaseClient.js';
 const A='/assets/';
 const img=(n)=>A+n;
 const sponsors=[
@@ -411,6 +411,7 @@ function App(){
         <h1>Badger KO — Race for the Jersey</h1>
         <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
                 <p>Registration preview only. Nothing entered here is saved.</p>
+       <p>{supabase ? 'Test signup settings loaded.' : 'Test signup settings missing.'}</p>
         <fieldset
   disabled
   style={{
