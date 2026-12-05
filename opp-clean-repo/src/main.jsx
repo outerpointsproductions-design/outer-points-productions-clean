@@ -425,10 +425,10 @@ function App(){
   }}
 >
           <legend>Viewer registration</legend>
-          <p><label>First name <input type="text" autoComplete="given-name" /></label></p>
-          <p><label>Last name <input type="text" autoComplete="family-name" /></label></p>
-          <p><label>Email address <input type="email" autoComplete="email" /></label></p>
-          <p><label>Leaderboard name <input type="text" /></label></p>
+          <p><label>First name<br /><input type="text" autoComplete="given-name" /></label></p>
+<p><label>Last name<br /><input type="text" autoComplete="family-name" /></label></p>
+<p><label>Email address<br /><input type="email" autoComplete="email" /></label></p>
+<p><label>Leaderboard name<br /><input type="text" /></label></p>
           <p><label><input type="checkbox" /> I accept the official competition rules.</label></p>
           <button type="button">Registration not open</button>
         </fieldset>
