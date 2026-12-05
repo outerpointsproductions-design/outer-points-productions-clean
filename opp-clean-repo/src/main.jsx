@@ -412,6 +412,28 @@ function App(){
         <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
                 <p>Registration preview only. Nothing entered here is saved.</p>
        <p>{supabase ? 'Test signup settings loaded.' : 'Test signup settings missing.'}</p>
+       {import.meta.env.VITE_SUPABASE_URL &&
+  supabase &&
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
+    <form onSubmit={async (event) => {
+      event.preventDefault();
+      const email = new FormData(event.currentTarget).get('testEmail').trim();
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/race-for-the-jersey`,
+        },
+      });
+      window.alert(error ? error.message : 'Check your inbox for the test sign-in link.');
+    }}>
+      <label>
+        Team test email{' '}
+        <input name="testEmail" type="email" required />
+      </label>{' '}
+      <button type="submit">Send test sign-in link</button>
+    </form>
+  )}
         <fieldset
   disabled
   style={{
