@@ -404,7 +404,17 @@ function App(){
     }, 500);
   }
 }, []);
-
+  if (window.location.pathname.replace(/\/$/, '') === '/race-for-the-jersey') {
+    return (
+      <main className="wrap" style={{ padding: '60px 20px' }}>
+        <p>Outer Points Productions presents</p>
+        <h1>Badger KO — Race for the Jersey</h1>
+        <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
+        <p>This is a test page. Registration is not open, and no payments are being collected.</p>
+        <a href="/">Back to Outer Points Productions</a>
+      </main>
+    );
+  }
   if(window.location.pathname === '/breaking-point'){
     return <BreakingPointPage />;
   }
