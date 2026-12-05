@@ -410,7 +410,16 @@ function App(){
         <p>Outer Points Productions presents</p>
         <h1>Badger KO — Race for the Jersey</h1>
         <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
-        <p>This is a test page. Registration is not open, and no payments are being collected.</p>
+                <p>Registration preview only. Nothing entered here is saved.</p>
+        <fieldset disabled>
+          <legend>Viewer registration</legend>
+          <p><label>First name <input type="text" autoComplete="given-name" /></label></p>
+          <p><label>Last name <input type="text" autoComplete="family-name" /></label></p>
+          <p><label>Email address <input type="email" autoComplete="email" /></label></p>
+          <p><label>Leaderboard name <input type="text" /></label></p>
+          <p><label><input type="checkbox" /> I accept the official competition rules.</label></p>
+          <button type="button">Registration not open</button>
+        </fieldset>
         <a href="/">Back to Outer Points Productions</a>
       </main>
     );
