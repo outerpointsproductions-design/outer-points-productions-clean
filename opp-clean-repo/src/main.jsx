@@ -407,9 +407,48 @@ function App(){
   if (window.location.pathname.replace(/\/$/, '') === '/race-for-the-jersey') {
     return (
       <main className="wrap" style={{ padding: '60px 20px' }}>
-        <p>Outer Points Productions presents</p>
-        <h1>Badger KO — Race for the Jersey</h1>
-        <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
+       <header
+  style={{
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+    alignItems: 'center',
+    gap: '24px',
+    padding: 'clamp(20px, 4vw, 48px)',
+    marginBottom: '28px',
+    borderTop: '5px solid #e3212b',
+    borderRadius: '18px',
+    background: 'radial-gradient(ellipse at top right, #5c0b13, #101010 65%)',
+    color: '#fff',
+  }}
+>
+  <div>
+    <img
+      src="/assets/badger-ko-logo.png"
+      alt="Badger KO logo"
+      style={{ display: 'block', width: '132px', maxWidth: '100%' }}
+    />
+    <p style={{ color: '#ff6b72', fontWeight: 800, letterSpacing: '0.12em' }}>
+      OUTER POINTS PRODUCTIONS PRESENTS
+    </p>
+    <h1 style={{ fontSize: 'clamp(2.3rem, 6vw, 4.5rem)', lineHeight: 1, margin: '12px 0' }}>
+      Race for the Jersey
+    </h1>
+    <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
+  </div>
+
+  <figure style={{ margin: 0 }}>
+    <img
+      src="/assets/badger-ko-prize-jersey.png"
+      alt="Front and back of the red, black, and white Badger KO prize jersey"
+      style={{ display: 'block', width: '100%', borderRadius: '12px' }}
+    />
+    <figcaption style={{ marginTop: '12px' }}>
+      <strong>First Prize: Your Own Personalized Badger KO Jersey</strong>
+      <br />
+      <small>“Little Cheddar” is the sample name. The winner gets their own.</small>
+    </figcaption>
+  </figure>
+</header>
                 <p>Public registration is closed. The private test form saves only to the test database.</p>
        <section aria-labelledby="race-rules-heading">
   <h2 id="race-rules-heading">How Race for the Jersey works</h2>
