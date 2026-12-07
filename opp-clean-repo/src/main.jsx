@@ -552,7 +552,9 @@ const side = picksByMatch.get(match.match_number);
 const savedPlayer = side === 1 ? match.player_one
   : side === 2 ? match.player_two
   : 'No pick saved';
-
+if (match.test_winner_side != null && side === match.test_winner_side) {
+  totalPoints += 2;
+}
 const testResult = match.test_winner_side == null
   ? 'Awaiting result'
   : `Simulated result: ${side === match.test_winner_side ? 2 : 0} points`;
