@@ -505,6 +505,7 @@ const picksByMatch = new Map(
   ])
 );
         const list = document.createElement('ul');
+     let totalPoints = 0;
         for (const match of data) {
           const item = document.createElement('li');
           const streamLabel = match.is_streamed
