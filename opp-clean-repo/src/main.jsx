@@ -469,8 +469,13 @@ function App(){
         });
 
         if (error) {
-          window.alert(error.message);
-          return;
+  window.alert(
+    error.code === '23505'
+      ? 'You’re already registered for this test.'
+      : 'Could not save the test registration. Please try again.'
+  );
+  return;
+}
         }
 
         form.reset();
