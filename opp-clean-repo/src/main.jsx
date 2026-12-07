@@ -566,7 +566,11 @@ myPick.textContent = picksError
 item.append(myPick, choices, status);
           list.append(item);
         }
-        output.replaceChildren(list);
+        const total = document.createElement('p');
+total.textContent = picksError
+  ? 'My Total: Could not load your saved picks.'
+  : `My Total: ${totalPoints} ${totalPoints === 1 ? 'point' : 'points'}`;
+output.replaceChildren(total, list);
       }}>
         Load test matches
       </button>
