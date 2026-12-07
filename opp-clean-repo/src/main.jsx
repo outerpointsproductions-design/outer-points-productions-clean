@@ -476,7 +476,6 @@ function App(){
   );
   return;
 }
-        }
 
         form.reset();
         window.alert('Test registration saved.');
