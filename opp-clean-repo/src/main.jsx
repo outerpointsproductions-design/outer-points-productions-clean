@@ -471,6 +471,47 @@ function App(){
   </ul>
 </section>
        <p>{supabase ? 'Test signup settings loaded.' : 'Test signup settings missing.'}</p>
+       {supabase &&
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
+    <section aria-labelledby="preview-matches-heading">
+      <h2 id="preview-matches-heading">Final 32 — Test Matchups</h2>
+      <p>Private preview. Picks aren’t open yet.</p>
+
+      <button type="button" onClick={async (event) => {
+        const output = event.currentTarget.nextElementSibling;
+        output.textContent = 'Loading test matches…';
+
+        const { data, error } = await supabase
+          .from('preview_matches')
+          .select('match_number,player_one,player_one_fargo,player_two,player_two_fargo,is_streamed')
+          .in('match_number', [82, 83])
+          .order('match_number');
+
+        if (error || !data?.length) {
+          output.textContent =
+            'No test matches loaded. Open your test sign-in link and try again.';
+          return;
+        }
+
+        const list = document.createElement('ul');
+        for (const match of data) {
+          const item = document.createElement('li');
+          const streamLabel = match.is_streamed
+            ? 'Streaming Table'
+            : 'Non-streamed test case';
+          item.textContent =
+            `Match ${match.match_number} — ${match.player_one} (${match.player_one_fargo}) ` +
+            `vs. ${match.player_two} (${match.player_two_fargo}) · ${streamLabel}`;
+          list.append(item);
+        }
+        output.replaceChildren(list);
+      }}>
+        Load test matches
+      </button>
+      <div aria-live="polite" />
+    </section>
+  )}
        {import.meta.env.VITE_SUPABASE_URL &&
   supabase &&
   window.location.hostname ===
