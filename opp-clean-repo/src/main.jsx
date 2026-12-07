@@ -411,6 +411,18 @@ function App(){
         <h1>Badger KO — Race for the Jersey</h1>
         <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
                 <p>Public registration is closed. The private test form saves only to the test database.</p>
+       <section aria-labelledby="race-rules-heading">
+  <h2 id="race-rules-heading">How Race for the Jersey works</h2>
+  <p>Rules preview — registration is not open.</p>
+  <ul>
+    <li>One-time entry: $10. Registration closes before the Final 32.</li>
+    <li>Starting at the Final 32, pick the winner of every remaining match on both sides of the bracket, streamed or not.</li>
+    <li>Earn 2 points for a correct pick and 0 for a wrong or missed pick. Picks lock when the match starts.</li>
+    <li>Earn 1 bonus point per livestream check-in, with two check-in opportunities per streamed match.</li>
+    <li>Tiebreaker: closest prediction to the total racks played in the championship match.</li>
+    <li>First prize: a personalized Badger KO jersey.</li>
+  </ul>
+</section>
        <p>{supabase ? 'Test signup settings loaded.' : 'Test signup settings missing.'}</p>
        {import.meta.env.VITE_SUPABASE_URL &&
   supabase &&
@@ -478,7 +490,7 @@ function App(){
 }
 
         form.reset();
-        window.alert('Test registration saved.');
+        window.alert('Your test registration was saved. This did not enter you in the competition, and no payment was collected.');
       } finally {
         button.disabled = false;
       }
