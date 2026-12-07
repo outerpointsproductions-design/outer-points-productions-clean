@@ -425,7 +425,7 @@ function App(){
     <img
       src="/assets/badger-ko-logo.png"
       alt="Badger KO logo"
-      style={{ display: 'block', width: '132px', maxWidth: '100%' }}
+      style={{ display: 'block', width: '220px', maxWidth: '100%', height: 'auto' }}
     />
     <p style={{ color: '#ff6b72', fontWeight: 800, letterSpacing: '0.12em' }}>
       OUTER POINTS PRODUCTIONS PRESENTS
@@ -439,8 +439,17 @@ function App(){
   <figure style={{ margin: 0 }}>
     <img
       src="/assets/badger-ko-prize-jersey.png"
-      alt="Front and back of the red, black, and white Badger KO prize jersey"
-      style={{ display: 'block', width: '100%', borderRadius: '12px' }}
+      style={{
+  display: 'block',
+  width: '90%',
+  maxWidth: '760px',
+  height: 'auto',
+  maxHeight: 'none',
+  aspectRatio: 'auto',
+  objectFit: 'contain',
+  margin: '0 auto',
+  borderRadius: '12px',
+}}
     />
     <figcaption style={{ marginTop: '12px' }}>
       <strong>First Prize: Your Own Personalized Badger KO Jersey</strong>
