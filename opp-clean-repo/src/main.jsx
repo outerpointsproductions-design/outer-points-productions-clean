@@ -419,7 +419,6 @@ function App(){
     <li>Starting at the Final 32, pick the winner of every remaining match on both sides of the bracket, streamed or not.</li>
     <li>Earn 2 points for a correct pick and 0 for a wrong or missed pick. Picks lock when the match starts.</li>
     <li>Earn 1 bonus point per livestream check-in, with two check-in opportunities per streamed match.</li>
-    <li>Tiebreaker: closest prediction to the total racks played in the championship match.</li>
     <li>First prize: a personalized Badger KO jersey.</li>
   </ul>
 </section>
