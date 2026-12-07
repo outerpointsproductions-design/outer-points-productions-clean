@@ -493,7 +493,17 @@ function App(){
             'No test matches loaded. Open your test sign-in link and try again.';
           return;
         }
+const { data: savedPicks, error: picksError } = await supabase
+  .from('preview_picks')
+  .select('match_number,picked_side')
+  .in('match_number', [82, 83]);
 
+const picksByMatch = new Map(
+  (savedPicks ?? []).map(({ match_number, picked_side }) => [
+    match_number,
+    picked_side,
+  ])
+);
         const list = document.createElement('ul');
         for (const match of data) {
           const item = document.createElement('li');
@@ -536,7 +546,17 @@ const buttons = [match.player_one, match.player_two].map((player, index) => {
   return button;
 });
 
-item.append(choices, status);
+const myPick = document.createElement('p');
+const side = picksByMatch.get(match.match_number);
+const savedPlayer = side === 1 ? match.player_one
+  : side === 2 ? match.player_two
+  : 'No pick saved';
+
+myPick.textContent = picksError
+  ? 'My Picks: Could not load your saved pick.'
+  : `My Picks: ${savedPlayer} — Awaiting result`;
+
+item.append(myPick, choices, status);
           list.append(item);
         }
         output.replaceChildren(list);
