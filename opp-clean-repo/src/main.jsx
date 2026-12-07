@@ -484,7 +484,7 @@ function App(){
 
         const { data, error } = await supabase
           .from('preview_matches')
-          .select('match_number,player_one,player_one_fargo,player_two,player_two_fargo,is_streamed')
+          .select('match_number,player_one,player_one_fargo,player_two,player_two_fargo,is_streamed,test_winner_side')
           .in('match_number', [82, 83])
           .order('match_number');
 
@@ -552,9 +552,13 @@ const savedPlayer = side === 1 ? match.player_one
   : side === 2 ? match.player_two
   : 'No pick saved';
 
+const testResult = match.test_winner_side == null
+  ? 'Awaiting result'
+  : `Simulated result: ${side === match.test_winner_side ? 2 : 0} points`;
+
 myPick.textContent = picksError
   ? 'My Picks: Could not load your saved pick.'
-  : `My Picks: ${savedPlayer} — Awaiting result`;
+  : `My Picks: ${savedPlayer} — ${testResult}`;
 
 item.append(myPick, choices, status);
           list.append(item);
