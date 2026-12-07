@@ -410,7 +410,7 @@ function App(){
         <p>Outer Points Productions presents</p>
         <h1>Badger KO — Race for the Jersey</h1>
         <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
-                <p>Registration preview only. Nothing entered here is saved.</p>
+                <p>Public registration is closed. The private test form saves only to the test database.</p>
        <p>{supabase ? 'Test signup settings loaded.' : 'Test signup settings missing.'}</p>
        {import.meta.env.VITE_SUPABASE_URL &&
   supabase &&
