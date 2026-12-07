@@ -503,6 +503,40 @@ function App(){
           item.textContent =
             `Match ${match.match_number} — ${match.player_one} (${match.player_one_fargo}) ` +
             `vs. ${match.player_two} (${match.player_two_fargo}) · ${streamLabel}`;
+         const choices = document.createElement('div');
+const status = document.createElement('p');
+status.setAttribute('role', 'status');
+
+const buttons = [match.player_one, match.player_two].map((player, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = `Pick ${player}`;
+
+  button.onclick = async () => {
+    buttons.forEach((choice) => { choice.disabled = true; });
+    status.textContent = 'Saving test pick…';
+
+    try {
+      const { error } = await supabase.rpc('save_preview_pick', {
+        p_match: match.match_number,
+        p_side: index + 1,
+      });
+
+      status.textContent = error
+        ? error.message
+        : `Test pick saved: ${player}`;
+    } catch {
+      status.textContent = 'Could not save the test pick. Please try again.';
+    } finally {
+      buttons.forEach((choice) => { choice.disabled = false; });
+    }
+  };
+
+  choices.append(button);
+  return button;
+});
+
+item.append(choices, status);
           list.append(item);
         }
         output.replaceChildren(list);
