@@ -485,7 +485,7 @@ function App(){
         const { data, error } = await supabase
           .from('preview_matches')
           .select('match_number,player_one,player_one_fargo,player_two,player_two_fargo,is_streamed,test_winner_side')
-          .in('match_number', [82, 83])
+          .in('match_number', [82, 83, 84])
           .order('match_number');
 
         if (error || !data?.length) {
