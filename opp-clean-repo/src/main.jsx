@@ -585,8 +585,14 @@ output.replaceChildren(total, list);
     output.textContent = 'Loading test leaderboard…';
 
     try {
-      const { data, error } = await supabase.rpc('get_preview_leaderboard');
-      if (error) throw error;
+      const { data, error, status } = await supabase.rpc('get_preview_leaderboard');
+
+if (status === 401) {
+  output.textContent = 'Sign in to view the test leaderboard.';
+  return;
+}
+
+if (error) throw error;
 
       if (!data?.length) {
         output.textContent =
