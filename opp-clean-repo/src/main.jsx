@@ -575,6 +575,43 @@ output.replaceChildren(total, list);
         Load test matches
       </button>
       <div aria-live="polite" />
+     <button
+  type="button"
+  onClick={async (event) => {
+    const button = event.currentTarget;
+    const output = button.nextElementSibling;
+
+    button.disabled = true;
+    output.textContent = 'Loading test leaderboard…';
+
+    try {
+      const { data, error } = await supabase.rpc('get_preview_leaderboard');
+      if (error) throw error;
+
+      if (!data?.length) {
+        output.textContent =
+          'Sign in with your registered test account to see the leaderboard.';
+        return;
+      }
+
+      const list = document.createElement('ul');
+      for (const row of data) {
+        const item = document.createElement('li');
+        item.textContent = `Place ${row.place} — ${row.display_name} — ${row.points} points`;
+        list.append(item);
+      }
+      output.replaceChildren(list);
+    } catch {
+      output.textContent =
+        'Could not load the test leaderboard. Check that you’re signed in and try again.';
+    } finally {
+      button.disabled = false;
+    }
+  }}
+>
+  Load test leaderboard
+</button>
+<div aria-live="polite" />
     </section>
   )}
        {import.meta.env.VITE_SUPABASE_URL &&
