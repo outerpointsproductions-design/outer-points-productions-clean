@@ -626,7 +626,8 @@ if (error) throw error;
     'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
     <form onSubmit={async (event) => {
   event.preventDefault();
-  const formData = new FormData(event.currentTarget);
+  const form = event.currentTarget;
+const formData = new FormData(form);
   const email = String(formData.get('testEmail') ?? '').trim();
   const token = String(formData.get('testCode') ?? '').trim();
 
@@ -641,6 +642,9 @@ if (error) throw error;
       token,
       type: 'email',
     });
+   if (!error) {
+  form.elements.namedItem('testCode').value = '';
+}
 
     window.alert(error
       ? error.message
