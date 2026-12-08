@@ -496,7 +496,7 @@ function App(){
 const { data: savedPicks, error: picksError } = await supabase
   .from('preview_picks')
   .select('match_number,picked_side')
-  .in('match_number', [82, 83]);
+  .in('match_number', [82, 83, 84]);
 
 const picksByMatch = new Map(
   (savedPicks ?? []).map(({ match_number, picked_side }) => [
