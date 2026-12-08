@@ -485,7 +485,7 @@ function App(){
         const { data, error } = await supabase
           .from('preview_matches')
           .select('match_number,player_one,player_one_fargo,player_two,player_two_fargo,is_streamed,test_winner_side')
-          .in('match_number', [82, 83, 84])
+          .in('match_number', [82, 83, 84, 85])
           .order('match_number');
 
         if (error || !data?.length) {
@@ -496,7 +496,7 @@ function App(){
 const { data: savedPicks, error: picksError } = await supabase
   .from('preview_picks')
   .select('match_number,picked_side')
-  .in('match_number', [82, 83, 84]);
+  .in('match_number', [82, 83, 84, 85]);
 
 const picksByMatch = new Map(
   (savedPicks ?? []).map(({ match_number, picked_side }) => [
