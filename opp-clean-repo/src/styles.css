@@ -1084,3 +1084,122 @@
     margin: .5rem 0;
   }
 }
+/* Race for the Jersey — rules and registration */
+.badger-rules,
+.badger-registration {
+  max-width: 68rem;
+  margin: 1.5rem auto;
+  padding: clamp(1rem, 3vw, 2rem);
+  box-sizing: border-box;
+  color: #f5f5f6;
+  background: #101114;
+  border: 1px solid #62656d;
+  border-top: 4px solid #c8233c;
+  border-radius: 18px;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.badger-rules h2 {
+  margin: 0 0 .75rem;
+  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  line-height: 1.15;
+}
+
+.badger-rules ul {
+  padding-inline-start: 1.5rem;
+}
+
+.badger-rules li {
+  margin-block: .6rem;
+}
+
+.badger-rules li::marker {
+  color: #ed697a;
+}
+
+.badger-registration form,
+.badger-registration fieldset {
+  min-width: 0;
+}
+
+.badger-registration form + form {
+  margin-top: 1.25rem;
+}
+
+.badger-registration fieldset {
+  margin: 1.25rem 0 0;
+  padding: 1rem;
+  background: #1b1c20;
+  border: 1px solid #62656d;
+  border-radius: 14px;
+}
+
+.badger-registration legend {
+  padding: 0 .5rem;
+  font-size: 1.35rem;
+  font-weight: 750;
+}
+
+.badger-registration label {
+  display: block;
+  margin: .75rem 0 .25rem;
+  font-weight: 650;
+}
+
+.badger-registration input:not([type="checkbox"]):not([type="hidden"]) {
+  display: block;
+  width: min(100%, 30rem);
+  min-height: 48px;
+  margin: .35rem 0 .75rem;
+  padding: .65rem .85rem;
+  border: 1px solid #858892;
+  border-radius: 10px;
+  background: #24262c;
+  color: #fff;
+  font: inherit;
+}
+
+.badger-registration input[type="checkbox"] {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-inline-end: .4rem;
+  vertical-align: middle;
+  accent-color: #c8233c;
+}
+
+.badger-registration button {
+  min-height: 48px;
+  max-width: 100%;
+  margin: .5rem .5rem .5rem 0;
+  padding: .65rem 1rem;
+  border: 1px solid #ed697a;
+  border-radius: 10px;
+  background: #aa1830;
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.badger-registration :is(button, input):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.badger-registration :is(button, input):disabled,
+.badger-registration fieldset:disabled :is(button, input) {
+  background: #30323a;
+  border-color: #62656d;
+  color: #c2c4ca;
+  cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+  .badger-registration button {
+    display: block;
+    width: 100%;
+    margin-inline: 0;
+  }
+}
