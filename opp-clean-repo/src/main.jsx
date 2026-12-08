@@ -625,22 +625,49 @@ if (error) throw error;
   window.location.hostname ===
     'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
     <form onSubmit={async (event) => {
-      event.preventDefault();
-      const email = new FormData(event.currentTarget).get('testEmail').trim();
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/race-for-the-jersey`,
-        },
-      });
-      window.alert(error ? error.message : 'Check your inbox for the test sign-in link.');
-    }}>
-      <label>
-        Team test email{' '}
-        <input name="testEmail" type="email" required />
-      </label>{' '}
-      <button type="submit">Send test sign-in link</button>
-    </form>
+  event.preventDefault();
+  const formData = new FormData(event.currentTarget);
+  const email = String(formData.get('testEmail') ?? '').trim();
+  const token = String(formData.get('testCode') ?? '').trim();
+
+  if (event.nativeEvent.submitter?.value === 'verify') {
+    if (!token) {
+      window.alert('Enter the code from your email.');
+      return;
+    }
+
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token,
+      type: 'email',
+    });
+
+    window.alert(error
+      ? error.message
+      : 'Signed in. Tap Load test matches.');
+    return;
+  }
+
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false },
+  });
+
+  window.alert(error
+    ? error.message
+    : 'Check your inbox for the test sign-in code.');
+}}>
+  <label>
+    Team test email{' '}
+    <input name="testEmail" type="email" autoComplete="email" required />
+  </label>{' '}
+  <button type="submit" value="send">Send test sign-in code</button>{' '}
+  <label>
+    Email code{' '}
+    <input name="testCode" type="text" inputMode="numeric" autoComplete="one-time-code" />
+  </label>{' '}
+  <button type="submit" value="verify">Verify and sign in</button>
+</form>
   )}
        {supabase &&
   window.location.hostname ===
