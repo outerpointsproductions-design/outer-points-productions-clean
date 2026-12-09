@@ -376,6 +376,7 @@ function ChampionsHallPage() {
 }
 function App(){
  const [fargoInput, setFargoInput] = useState('');
+ const [previewPayment, setPreviewPayment] = useState('unavailable');
  const [requestForm, setRequestForm] = useState({
   name: '',
   email: '',
