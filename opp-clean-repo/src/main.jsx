@@ -729,39 +729,30 @@ setPreviewPayment('ready');
       <p><label>Test last name <input name="lastName" required /></label></p>
       <p><label>Test display name <input name="displayName" required /></label></p>
       <p><label><input type="checkbox" name="testAck" required /> This is a test registration</label></p>
-      <button type="submit">Save test registration</button>
-     {previewPayment !== 'unavailable' && (
-  <section aria-labelledby="preview-payment-title">
-  <h3 id="preview-payment-title">$10 viewer entry fee</h3>
-  <p>Choose a payment method to test. No money will be collected.</p>
+           <button type="submit">Save test registration</button>
 
-  {['PayPal', 'Venmo', 'Cash App', 'Zelle'].map((method) => (
-    <button
-      key={method}
-      type="button"
-      onClick={() => setPreviewPayment(method)}
-    >
-      Test {method}
-    </button>
-  ))}
+      {previewPayment !== 'unavailable' && (
+        <section aria-labelledby="preview-payment-title">
+          <h3 id="preview-payment-title">$10 viewer entry fee</h3>
+          <p>Choose a payment method to test. No money will be collected.</p>
 
-  <p role="status">
-    {previewPayment === 'ready'
-      ? 'Test registration confirmed. Choose a payment method.'
-      : `${previewPayment} test payment complete. No charge was made.`}
-  </p>
-</section>
-    >
-      Simulate $10 payment
-    </button>
+          {['PayPal', 'Venmo', 'Cash App', 'Zelle'].map((method) => (
+            <button
+              key={method}
+              type="button"
+              onClick={() => setPreviewPayment(method)}
+            >
+              Test {method}
+            </button>
+          ))}
 
-    <p role="status">
-      {previewPayment === 'complete'
-        ? 'Test payment complete. No charge was made.'
-        : 'Test registration confirmed. Ready to simulate payment.'}
-    </p>
-  </section>
-)}
+          <p role="status">
+            {previewPayment === 'ready'
+              ? 'Test registration confirmed. Choose a payment method.'
+              : `${previewPayment} test payment complete. No charge was made.`}
+          </p>
+        </section>
+      )}
     </form>
   )}
         <fieldset
