@@ -421,11 +421,17 @@ function App(){
     color: '#fff',
   }}
 >
-  <div>
+    <div style={{ textAlign: 'center' }}>
     <img
       src="/assets/badger-ko-logo.png"
       alt="Badger KO logo"
-      style={{ display: 'block', width: '220px', maxWidth: '100%', height: 'auto' }}
+      style={{
+        display: 'block',
+        width: '220px',
+        maxWidth: '100%',
+        height: 'auto',
+        margin: '0 auto',
+      }}
     />
     <p style={{ color: '#ff6b72', fontWeight: 800, letterSpacing: '0.12em' }}>
       OUTER POINTS PRODUCTIONS PRESENTS
