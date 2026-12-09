@@ -720,7 +720,7 @@ const formData = new FormData(form);
 }
 
 form.reset();
-setPreviewPayment((status) => status === 'complete' ? status : 'ready');
+setPreviewPayment('ready');
       } finally {
         button.disabled = false;
       }
@@ -732,13 +732,25 @@ setPreviewPayment((status) => status === 'complete' ? status : 'ready');
       <button type="submit">Save test registration</button>
      {previewPayment !== 'unavailable' && (
   <section aria-labelledby="preview-payment-title">
-    <h3 id="preview-payment-title">$10 viewer entry fee</h3>
-    <p>Payment preview only. No money will be collected.</p>
+  <h3 id="preview-payment-title">$10 viewer entry fee</h3>
+  <p>Choose a payment method to test. No money will be collected.</p>
 
+  {['PayPal', 'Venmo', 'Cash App', 'Zelle'].map((method) => (
     <button
+      key={method}
       type="button"
-      disabled={previewPayment === 'complete'}
-      onClick={() => setPreviewPayment('complete')}
+      onClick={() => setPreviewPayment(method)}
+    >
+      Test {method}
+    </button>
+  ))}
+
+  <p role="status">
+    {previewPayment === 'ready'
+      ? 'Test registration confirmed. Choose a payment method.'
+      : `${previewPayment} test payment complete. No charge was made.`}
+  </p>
+</section>
     >
       Simulate $10 payment
     </button>
