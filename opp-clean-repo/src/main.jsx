@@ -730,6 +730,26 @@ setPreviewPayment((status) => status === 'complete' ? status : 'ready');
       <p><label>Test display name <input name="displayName" required /></label></p>
       <p><label><input type="checkbox" name="testAck" required /> This is a test registration</label></p>
       <button type="submit">Save test registration</button>
+     {previewPayment !== 'unavailable' && (
+  <section aria-labelledby="preview-payment-title">
+    <h3 id="preview-payment-title">$10 viewer entry fee</h3>
+    <p>Payment preview only. No money will be collected.</p>
+
+    <button
+      type="button"
+      disabled={previewPayment === 'complete'}
+      onClick={() => setPreviewPayment('complete')}
+    >
+      Simulate $10 payment
+    </button>
+
+    <p role="status">
+      {previewPayment === 'complete'
+        ? 'Test payment complete. No charge was made.'
+        : 'Test registration confirmed. Ready to simulate payment.'}
+    </p>
+  </section>
+)}
     </form>
   )}
         <fieldset
