@@ -714,17 +714,13 @@ const formData = new FormData(form);
           rules_accepted_at: new Date().toISOString(),
         });
 
-        if (error) {
-  window.alert(
-    error.code === '23505'
-      ? 'You’re already registered for this test.'
-      : 'Could not save the test registration. Please try again.'
-  );
+       if (error && error.code !== '23505') {
+  window.alert('Could not save the test registration. Please try again.');
   return;
 }
 
-        form.reset();
-        window.alert('Your test registration was saved. This did not enter you in the competition, and no payment was collected.');
+form.reset();
+setPreviewPayment((status) => status === 'complete' ? status : 'ready');
       } finally {
         button.disabled = false;
       }
