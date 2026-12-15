@@ -684,110 +684,111 @@ const formData = new FormData(form);
   window.location.hostname ===
     'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
     <form onSubmit={async (event) => {
-      event.preventDefault();
-      const form = event.currentTarget;
-      const fields = new FormData(form);
-      const first = String(fields.get('firstName') || '').trim();
-      const last = String(fields.get('lastName') || '').trim();
-      const display = String(fields.get('displayName') || '').trim();
-     
-      <p>
-        <label>
-          Preferred payment method for the $10 entry fee
-          <select name="paymentMethod" defaultValue="" required>
-            <option value="" disabled>Choose a payment method</option>
-            <option value="PayPal">PayPal</option>
-            <option value="Venmo">Venmo</option>
-            <option value="Cash App">Cash App</option>
-            <option value="Zelle">Zelle</option>
-          </select>
-        </label>
-      </p>
+  event.preventDefault();
 
-      <p>
-        <label>
-          Phone number for payment instructions
-          <input name="paymentPhone" type="tel" autoComplete="tel" required />
-        </label>
-      </p>
+  const form = event.currentTarget;
+  const fields = new FormData(form);
+  const first = String(fields.get('firstName') || '').trim();
+  const last = String(fields.get('lastName') || '').trim();
+  const display = String(fields.get('displayName') || '').trim();
+  const paymentMethod = String(fields.get('paymentMethod') || '');
+  const paymentPhone = String(fields.get('paymentPhone') || '')
+    .trim()
+    .replace(/[\s().-]/g, '');
 
-      <p>
-        <label>
-          <input type="checkbox" name="paymentTextConsent" required />
-          {' '}I agree to receive a text from Outer Points Productions with
-          payment instructions for Race for the Jersey.
-        </label>
-      </p>
+  if (!first || !last || !display || !fields.has('testAck')) {
+    window.alert('Fill in all three names and check the test registration box.');
+    return;
+  }
 
-      <button type="submit">Save test registration</button>
+  if (
+    !['PayPal', 'Venmo', 'Cash App', 'Zelle'].includes(paymentMethod) ||
+    !/^\+?[0-9]{10,15}$/.test(paymentPhone) ||
+    !fields.has('paymentTextConsent')
+  ) {
+    window.alert('Choose a payment method, enter a valid phone number, and check the box to receive a text.');
+    return;
+  }
 
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
 
-      if (!first || !last || !display || !fields.has('testAck')) {
-        window.alert('Fill in all three names and check the test box.');
-        return;
-      }
+  try {
+    const { data, error: authError } = await supabase.auth.getUser();
 
-      const button = form.querySelector('button');
-      button.disabled = true;
-      try {
-        const { data, error: authError } = await supabase.auth.getUser();
-        if (authError || !data?.user) {
-          window.alert('Open a fresh test sign-in link first, then try again.');
-          return;
-        }
+    if (authError || !data?.user) {
+      window.alert('Sign in with your test email and code first.');
+      return;
+    }
 
-        const { error } = await supabase.from('viewer_registrations').insert({
-          user_id: data.user.id,
-          first_name: first,
-          last_name: last,
-          display_name: display,
-          rules_version: 'preview-test-v1',
-                   payment_method: paymentMethod,
-          payment_phone: paymentPhone,
-          payment_text_consent_at: new Date().toISOString(),
-          rules_accepted_at: new Date().toISOString(),
-        });
+    const { error } = await supabase.from('viewer_registrations').insert({
+      user_id: data.user.id,
+      first_name: first,
+      last_name: last,
+      display_name: display,
+      rules_version: 'preview-test-v1',
+      rules_accepted_at: new Date().toISOString(),
+      payment_method: paymentMethod,
+      payment_phone: paymentPhone,
+      payment_text_consent_at: new Date().toISOString(),
+    });
 
-       if (error && error.code !== '23505') {
-  window.alert('Could not save the test registration. Please try again.');
-  return;
-}
+    if (error) {
+      window.alert(
+        error.code === '23505'
+          ? 'This test account already has a registration. No new payment request was saved.'
+          : 'Could not save the test registration. Please try again.'
+      );
+      return;
+    }
 
-form.reset();
-setPreviewPayment('ready');
-      } finally {
-        button.disabled = false;
-      }
-    }}>
-      <p><label>Test first name <input name="firstName" required /></label></p>
-      <p><label>Test last name <input name="lastName" required /></label></p>
-      <p><label>Test display name <input name="displayName" required /></label></p>
-      <p><label><input type="checkbox" name="testAck" required /> This is a test registration</label></p>
-           <button type="submit">Save test registration</button>
+    form.reset();
+    window.alert('Test payment request saved. No money was collected and no text was sent.');
+  } finally {
+    button.disabled = false;
+  }
+}}>
+  <p><label>Test first name <input name="firstName" required /></label></p>
+  <p><label>Test last name <input name="lastName" required /></label></p>
+  <p><label>Test display name <input name="displayName" required /></label></p>
 
-      {previewPayment !== 'unavailable' && (
-        <section aria-labelledby="preview-payment-title">
-          <h3 id="preview-payment-title">$10 viewer entry fee</h3>
-          <p>Choose a payment method to test. No money will be collected.</p>
+  <p>
+    <label>
+      <input type="checkbox" name="testAck" required />
+      {' '}This is a test registration
+    </label>
+  </p>
 
-          {['PayPal', 'Venmo', 'Cash App', 'Zelle'].map((method) => (
-            <button
-              key={method}
-              type="button"
-              onClick={() => setPreviewPayment(method)}
-            >
-              Test {method}
-            </button>
-          ))}
+  <p>
+    <label>
+      Preferred payment method for the $10 entry fee{' '}
+      <select name="paymentMethod" defaultValue="" required>
+        <option value="" disabled>Choose a payment method</option>
+        <option value="PayPal">PayPal</option>
+        <option value="Venmo">Venmo</option>
+        <option value="Cash App">Cash App</option>
+        <option value="Zelle">Zelle</option>
+      </select>
+    </label>
+  </p>
 
-          <p role="status">
-            {previewPayment === 'ready'
-              ? 'Test registration confirmed. Choose a payment method.'
-              : `${previewPayment} test payment complete. No charge was made.`}
-          </p>
-        </section>
-      )}
-    </form>
+  <p>
+    <label>
+      Phone number for payment instructions{' '}
+      <input name="paymentPhone" type="tel" autoComplete="tel" required />
+    </label>
+  </p>
+
+  <p>
+    <label>
+      <input type="checkbox" name="paymentTextConsent" required />
+      {' '}I agree to receive a text from Outer Points Productions with
+      payment instructions for Race for the Jersey.
+    </label>
+  </p>
+
+  <button type="submit">Save test registration</button>
+</form>
   )}
         <fieldset
   disabled
