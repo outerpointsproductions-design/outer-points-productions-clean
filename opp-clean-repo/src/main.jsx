@@ -690,6 +690,37 @@ const formData = new FormData(form);
       const first = String(fields.get('firstName') || '').trim();
       const last = String(fields.get('lastName') || '').trim();
       const display = String(fields.get('displayName') || '').trim();
+     
+      <p>
+        <label>
+          Preferred payment method for the $10 entry fee
+          <select name="paymentMethod" defaultValue="" required>
+            <option value="" disabled>Choose a payment method</option>
+            <option value="PayPal">PayPal</option>
+            <option value="Venmo">Venmo</option>
+            <option value="Cash App">Cash App</option>
+            <option value="Zelle">Zelle</option>
+          </select>
+        </label>
+      </p>
+
+      <p>
+        <label>
+          Phone number for payment instructions
+          <input name="paymentPhone" type="tel" autoComplete="tel" required />
+        </label>
+      </p>
+
+      <p>
+        <label>
+          <input type="checkbox" name="paymentTextConsent" required />
+          {' '}I agree to receive a text from Outer Points Productions with
+          payment instructions for Race for the Jersey.
+        </label>
+      </p>
+
+      <button type="submit">Save test registration</button>
+
 
       if (!first || !last || !display || !fields.has('testAck')) {
         window.alert('Fill in all three names and check the test box.');
@@ -711,6 +742,9 @@ const formData = new FormData(form);
           last_name: last,
           display_name: display,
           rules_version: 'preview-test-v1',
+                   payment_method: paymentMethod,
+          payment_phone: paymentPhone,
+          payment_text_consent_at: new Date().toISOString(),
           rules_accepted_at: new Date().toISOString(),
         });
 
