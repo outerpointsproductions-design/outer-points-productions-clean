@@ -737,7 +737,7 @@ const formData = new FormData(form);
       window.alert(
         error.code === '23505'
           ? 'This test account already has a registration. No new payment request was saved.'
-          : 'Could not save the test registration. Please try again.'
+          : `Could not save the test registration. Supabase error code: ${error.code || 'unknown'}.`
       );
       return;
     }
