@@ -726,7 +726,7 @@ const formData = new FormData(form);
       first_name: first,
       last_name: last,
       display_name: display,
-      rules_version: 'preview-test-v1',
+      rules_version: 'launch-test-v1',
       rules_accepted_at: new Date().toISOString(),
       payment_method: paymentMethod,
       payment_phone: paymentPhone,
