@@ -721,7 +721,7 @@ const formData = new FormData(form);
       return;
     }
 
-    const { error } = await supabase.from('viewer_registrations').insert({
+    const { error } = await supabase.from('race_jersey_registrations').insert({
       user_id: data.user.id,
       first_name: first,
       last_name: last,
