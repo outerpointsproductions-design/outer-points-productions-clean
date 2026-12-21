@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Play, Trophy, Calendar, Users, Radio, Star, Mail, Camera, Handshake, ChevronRight } from 'lucide-react';
 import './styles.css';
-
+import { supabase } from './supabaseClient.js';
 const A='/assets/';
 const img=(n)=>A+n;
 const sponsors=[
@@ -376,6 +376,7 @@ function ChampionsHallPage() {
 }
 function App(){
  const [fargoInput, setFargoInput] = useState('');
+ const [previewPayment, setPreviewPayment] = useState('unavailable');
  const [requestForm, setRequestForm] = useState({
   name: '',
   email: '',
@@ -404,7 +405,556 @@ function App(){
     }, 500);
   }
 }, []);
+  if (window.location.pathname.replace(/\/$/, '') === '/race-for-the-jersey') {
+    return (
+      <main className="wrap" style={{ padding: '60px 20px' }}>
+       <header
+  style={{
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
+    alignItems: 'center',
+    gap: '24px',
+    padding: 'clamp(20px, 4vw, 48px)',
+    marginBottom: '28px',
+    borderTop: '5px solid #e3212b',
+    borderRadius: '18px',
+    background: 'radial-gradient(ellipse at top right, #5c0b13, #101010 65%)',
+    color: '#fff',
+  }}
+>
+    <div style={{ textAlign: 'center' }}>
+    <img
+      src="/assets/badger-ko-logo.png"
+      alt="Badger KO logo"
+      style={{
+        display: 'block',
+        width: '220px',
+        maxWidth: '100%',
+        height: 'auto',
+        margin: '0 auto',
+      }}
+    />
+    <p style={{ color: '#ff6b72', fontWeight: 800, letterSpacing: '0.12em' }}>
+      OUTER POINTS PRODUCTIONS PRESENTS
+    </p>
+    <h1 style={{ fontSize: 'clamp(2.3rem, 6vw, 4.5rem)', lineHeight: 1, margin: '12px 0' }}>
+      Race for the Jersey
+    </h1>
+    <p>Make your picks. Watch the action. Earn your points. Wear the victory.</p>
+  </div>
 
+  <figure style={{ margin: 0 }}>
+    <img
+      src="/assets/badger-ko-prize-jersey.png"
+      style={{
+  display: 'block',
+  width: '90%',
+  maxWidth: '760px',
+  height: 'auto',
+  maxHeight: 'none',
+  aspectRatio: 'auto',
+  objectFit: 'contain',
+  margin: '0 auto',
+  borderRadius: '12px',
+}}
+    />
+    <figcaption style={{ marginTop: '12px' }}>
+      <strong>First Prize: Your Own Personalized Badger KO Jersey</strong>
+      <br />
+      <small>“Little Cheddar” is the sample name. The winner gets their own.</small>
+    </figcaption>
+  </figure>
+</header>
+                <p>Public registration is closed. The private test form saves only to the test database.</p>
+       <section aria-labelledby="race-rules-heading">
+  <h2 id="race-rules-heading">How Race for the Jersey works</h2>
+  <p>Rules preview — registration is not open.</p>
+  <ul>
+    <li>One-time entry: $10. Registration closes before the Final 32.</li>
+    <li>Starting at the Final 32, pick the winner of every remaining match on both sides of the bracket, streamed or not.</li>
+    <li>Earn 2 points for a correct pick and 0 for a wrong or missed pick. Picks lock when the match starts.</li>
+    <li>Earn 1 bonus point per livestream check-in, with two check-in opportunities per streamed match.</li>
+    <li>First prize: a personalized Badger KO jersey.</li>
+  </ul>
+</section>
+       <p>{supabase ? 'Test signup settings loaded.' : 'Test signup settings missing.'}</p>
+       {supabase &&
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
+    <section aria-labelledby="preview-matches-heading">
+      <h2 id="preview-matches-heading">Final 32 — Test Matchups</h2>
+      <p>Private preview. Picks aren’t open yet.</p>
+
+      <button type="button" onClick={async (event) => {
+        const output = event.currentTarget.nextElementSibling;
+        output.textContent = 'Loading test matches…';
+
+        const { data, error } = await supabase
+          .from('preview_matches')
+          .select('match_number,player_one,player_one_fargo,player_two,player_two_fargo,is_streamed,test_winner_side')
+          .in('match_number', [82, 83, 84, 85])
+          .order('match_number');
+
+        if (error || !data?.length) {
+          output.textContent =
+            'No test matches loaded. Open your test sign-in link and try again.';
+          return;
+        }
+const { data: savedPicks, error: picksError } = await supabase
+  .from('preview_picks')
+  .select('match_number,picked_side')
+  .in('match_number', [82, 83, 84, 85]);
+
+const picksByMatch = new Map(
+  (savedPicks ?? []).map(({ match_number, picked_side }) => [
+    match_number,
+    picked_side,
+  ])
+);
+        const list = document.createElement('ul');
+     let totalPoints = 0;
+        for (const match of data) {
+          const item = document.createElement('li');
+          const streamLabel = match.is_streamed
+            ? 'Streaming Table'
+            : 'Non-streamed test case';
+          item.textContent =
+            `Match ${match.match_number} — ${match.player_one} (${match.player_one_fargo}) ` +
+            `vs. ${match.player_two} (${match.player_two_fargo}) · ${streamLabel}`;
+         const choices = document.createElement('div');
+const status = document.createElement('p');
+status.setAttribute('role', 'status');
+
+const buttons = [match.player_one, match.player_two].map((player, index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = `Pick ${player}`;
+
+  button.onclick = async () => {
+    buttons.forEach((choice) => { choice.disabled = true; });
+    status.textContent = 'Saving test pick…';
+
+    try {
+      const { error } = await supabase.rpc('save_preview_pick', {
+        p_match: match.match_number,
+        p_side: index + 1,
+      });
+
+      status.textContent = error
+        ? error.message
+        : `Test pick saved: ${player}`;
+    } catch {
+      status.textContent = 'Could not save the test pick. Please try again.';
+    } finally {
+      buttons.forEach((choice) => { choice.disabled = false; });
+    }
+  };
+
+  choices.append(button);
+  return button;
+});
+
+const myPick = document.createElement('p');
+const side = picksByMatch.get(match.match_number);
+const savedPlayer = side === 1 ? match.player_one
+  : side === 2 ? match.player_two
+  : 'No pick saved';
+if (match.test_winner_side != null && side === match.test_winner_side) {
+  totalPoints += 2;
+}
+const testResult = match.test_winner_side == null
+  ? 'Awaiting result'
+  : `Simulated result: ${side === match.test_winner_side ? 2 : 0} points`;
+
+myPick.textContent = picksError
+  ? 'My Picks: Could not load your saved pick.'
+  : `My Picks: ${savedPlayer} — ${testResult}`;
+
+item.append(myPick, choices, status);
+          list.append(item);
+        }
+        const total = document.createElement('p');
+total.textContent = picksError
+  ? 'My Total: Could not load your saved picks.'
+  : `My Total: ${totalPoints} ${totalPoints === 1 ? 'point' : 'points'}`;
+output.replaceChildren(total, list);
+      }}>
+        Load test matches
+      </button>
+      <div aria-live="polite" />
+     <button
+  type="button"
+  onClick={async (event) => {
+    const button = event.currentTarget;
+    const output = button.nextElementSibling;
+
+    button.disabled = true;
+    output.textContent = 'Loading test leaderboard…';
+
+    try {
+      const { data, error, status } = await supabase.rpc('get_preview_leaderboard');
+
+if (status === 401) {
+  output.textContent = 'Sign in to view the test leaderboard.';
+  return;
+}
+
+if (error) throw error;
+
+      if (!data?.length) {
+        output.textContent =
+          'Sign in with your registered test account to see the leaderboard.';
+        return;
+      }
+
+      const list = document.createElement('ul');
+      for (const row of data) {
+        const item = document.createElement('li');
+        item.textContent = `Place ${row.place} — ${row.display_name} — ${row.points} points`;
+        list.append(item);
+      }
+      output.replaceChildren(list);
+    } catch {
+      output.textContent =
+        'Could not load the test leaderboard. Check that you’re signed in and try again.';
+    } finally {
+      button.disabled = false;
+    }
+  }}
+>
+  Load test leaderboard
+</button>
+<div aria-live="polite" />
+    </section>
+  )}
+       {import.meta.env.VITE_SUPABASE_URL &&
+  supabase &&
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
+    <form onSubmit={async (event) => {
+  event.preventDefault();
+  const form = event.currentTarget;
+const formData = new FormData(form);
+  const email = String(formData.get('testEmail') ?? '').trim();
+  const token = String(formData.get('testCode') ?? '').trim();
+
+  if (event.nativeEvent.submitter?.value === 'verify') {
+    if (!token) {
+      window.alert('Enter the code from your email.');
+      return;
+    }
+
+    const { error } = await supabase.auth.verifyOtp({
+      email,
+      token,
+      type: 'email',
+    });
+   if (!error) {
+  form.elements.namedItem('testCode').value = '';
+}
+
+    window.alert(error
+      ? error.message
+      : 'Signed in. Tap Load test matches.');
+    return;
+  }
+
+  const { error } = await supabase.auth.signInWithOtp({
+    email,
+    options: { shouldCreateUser: false },
+  });
+
+  window.alert(error
+    ? error.message
+    : 'Check your inbox for the test sign-in code.');
+}}>
+  <label>
+    Team test email{' '}
+    <input name="testEmail" type="email" autoComplete="email" required />
+  </label>{' '}
+  <button type="submit" value="send">Send test sign-in code</button>{' '}
+  <label>
+    Email code{' '}
+    <input name="testCode" type="text" inputMode="numeric" autoComplete="one-time-code" />
+  </label>{' '}
+  <button type="submit" value="verify">Verify and sign in</button>
+</form>
+  )}
+       {supabase &&
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app' && (
+    <form onSubmit={async (event) => {
+  event.preventDefault();
+
+  const form = event.currentTarget;
+  const fields = new FormData(form);
+  const first = String(fields.get('firstName') || '').trim();
+  const last = String(fields.get('lastName') || '').trim();
+  const display = String(fields.get('displayName') || '').trim();
+  const paymentMethod = String(fields.get('paymentMethod') || '');
+  const paymentPhone = String(fields.get('paymentPhone') || '')
+    .trim()
+    .replace(/[\s().-]/g, '');
+
+  if (!first || !last || !display || !fields.has('testAck')) {
+    window.alert('Fill in all three names and check the test registration box.');
+    return;
+  }
+
+  if (
+    !['PayPal', 'Venmo', 'Cash App', 'Zelle'].includes(paymentMethod) ||
+    !/^\+?[0-9]{10,15}$/.test(paymentPhone) ||
+    !fields.has('paymentTextConsent')
+  ) {
+    window.alert('Choose a payment method, enter a valid phone number, and check the box to receive a text.');
+    return;
+  }
+
+  const button = form.querySelector('button[type="submit"]');
+  button.disabled = true;
+
+  try {
+    const { data, error: authError } = await supabase.auth.getUser();
+
+    if (authError || !data?.user) {
+      window.alert('Sign in with your test email and code first.');
+      return;
+    }
+
+    const { error } = await supabase.from('race_jersey_registrations').insert({
+      user_id: data.user.id,
+      first_name: first,
+      last_name: last,
+      display_name: display,
+      rules_version: 'launch-test-v1',
+      rules_accepted_at: new Date().toISOString(),
+      payment_method: paymentMethod,
+      payment_phone: paymentPhone,
+      payment_text_consent_at: new Date().toISOString(),
+    });
+
+    if (error) {
+      window.alert(
+        error.code === '23505'
+          ? 'This test account already has a registration. No new payment request was saved.'
+          : `Could not save the test registration. Supabase error code: ${error.code || 'unknown'}.`
+      );
+      return;
+    }
+
+    form.reset();
+    window.alert('Test payment request saved. No money was collected and no text was sent.');
+  } finally {
+    button.disabled = false;
+  }
+}}>
+  <p><label>Test first name <input name="firstName" required /></label></p>
+  <p><label>Test last name <input name="lastName" required /></label></p>
+  <p><label>Test display name <input name="displayName" required /></label></p>
+
+  <p>
+    <label>
+      <input type="checkbox" name="testAck" required />
+      {' '}This is a test registration
+    </label>
+  </p>
+
+  <p>
+    <label>
+      Preferred payment method for the $10 entry fee{' '}
+      <select name="paymentMethod" defaultValue="" required>
+        <option value="" disabled>Choose a payment method</option>
+        <option value="PayPal">PayPal</option>
+        <option value="Venmo">Venmo</option>
+        <option value="Cash App">Cash App</option>
+        <option value="Zelle">Zelle</option>
+      </select>
+    </label>
+  </p>
+
+  <p>
+    <label>
+      Phone number for payment instructions{' '}
+      <input name="paymentPhone" type="tel" autoComplete="tel" required />
+    </label>
+  </p>
+
+  <p>
+    <label>
+      <input type="checkbox" name="paymentTextConsent" required />
+      {' '}I agree to receive a text from Outer Points Productions with
+      payment instructions for Race for the Jersey.
+    </label>
+  </p>
+
+  <button type="submit">Save test registration</button>
+</form>
+  )}
+        {(
+  window.location.hostname === 'www.outerpointsproductions.com' ||
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app'
+) &&
+  import.meta.env.VITE_RACE_JERSEY_REGISTRATION_OPEN === 'true' &&
+  supabase && (
+    <form
+      aria-labelledby="race-registration-heading"
+      onSubmit={async (event) => {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const button = event.nativeEvent.submitter;
+        const action = button?.value || 'register';
+        const fields = new FormData(form);
+        const emailInput = form.elements.namedItem('email');
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!emailInput.reportValidity()) return;
+        if (button) button.disabled = true;
+
+        const status = form.querySelector('[role="status"]');
+
+        try {
+          if (action === 'send') {
+            const { error } = await supabase.auth.signInWithOtp({
+              email,
+              options: { shouldCreateUser: true },
+            });
+            status.textContent = error
+              ? 'Could not send a code. Please try again shortly.'
+              : 'Check your inbox for your sign-in code.';
+            return;
+          }
+
+          if (action === 'verify') {
+            const token = String(fields.get('emailCode') ?? '').trim();
+            if (!token) {
+              status.textContent = 'Enter the code from your email.';
+              return;
+            }
+
+            const { error } = await supabase.auth.verifyOtp({
+              email,
+              token,
+              type: 'email',
+            });
+            status.textContent = error
+              ? 'That code could not be verified. Request a new code and try again.'
+              : 'Email verified. Complete the form and click Register.';
+            return;
+          }
+
+          const firstName = String(fields.get('firstName') ?? '').trim();
+          const lastName = String(fields.get('lastName') ?? '').trim();
+          const displayName = String(fields.get('displayName') ?? '').trim();
+          const method = String(fields.get('paymentMethod') ?? '');
+          const phone = String(fields.get('paymentPhone') ?? '')
+            .trim()
+            .replace(/[\s().-]/g, '');
+
+          if (
+            !firstName || !lastName || !displayName ||
+            !['PayPal', 'Venmo', 'Cash App', 'Zelle'].includes(method) ||
+            !/^\+?[0-9]{10,15}$/.test(phone) ||
+            !fields.has('rulesAccepted') ||
+            !fields.has('paymentTextConsent')
+          ) {
+            status.textContent =
+              'Complete all fields, enter a valid phone number, and check both boxes.';
+            return;
+          }
+
+          const { data, error: authError } = await supabase.auth.getUser();
+          if (authError || data?.user?.email?.toLowerCase() !== email) {
+            status.textContent = 'Verify the code for this email before registering.';
+            return;
+          }
+
+          const acceptedAt = new Date().toISOString();
+          const { error } = await supabase.from('race_jersey_registrations').insert({
+            user_id: data.user.id,
+            first_name: firstName,
+            last_name: lastName,
+            display_name: displayName,
+            rules_version: 'public-v1',
+            rules_accepted_at: acceptedAt,
+            payment_method: method,
+            payment_phone: phone,
+            payment_text_consent_at: acceptedAt,
+          });
+
+          if (error) {
+            status.textContent = error.code === '23505'
+              ? 'You already have a registration. Your original payment request is still on file.'
+              : 'Could not save your registration. Please try again later.';
+            return;
+          }
+
+          form.reset();
+          status.textContent =
+            'Registration saved. Outer Points Productions will text you the $10 payment instructions for the method you chose.';
+        } catch {
+          status.textContent = 'Something went wrong. Please try again.';
+        } finally {
+          if (button) button.disabled = false;
+        }
+      }}
+    >
+      <h2 id="race-registration-heading">Viewer registration</h2>
+      <p>One-time entry fee of $10. We’ll text you payment instructions.</p>
+
+      <p><label>Email address<br />
+        <input name="email" type="email" autoComplete="email" required />
+      </label></p>
+      <button type="submit" value="send" formNoValidate>Send email code</button>
+
+      <p><label>Email code<br />
+        <input name="emailCode" inputMode="numeric" autoComplete="one-time-code" />
+      </label></p>
+      <button type="submit" value="verify" formNoValidate>Verify email</button>
+
+      <p><label>First name<br />
+        <input name="firstName" autoComplete="given-name" required />
+      </label></p>
+      <p><label>Last name<br />
+        <input name="lastName" autoComplete="family-name" required />
+      </label></p>
+      <p><label>Leaderboard name<br />
+        <input name="displayName" required />
+      </label></p>
+
+      <p><label>Preferred payment method<br />
+        <select name="paymentMethod" defaultValue="" required>
+          <option value="" disabled>Choose a payment method</option>
+          <option value="PayPal">PayPal</option>
+          <option value="Venmo">Venmo</option>
+          <option value="Cash App">Cash App</option>
+          <option value="Zelle">Zelle</option>
+        </select>
+      </label></p>
+
+      <p><label>Phone number for payment instructions<br />
+        <input name="paymentPhone" type="tel" autoComplete="tel" required />
+      </label></p>
+
+      <p><label>
+        <input type="checkbox" name="rulesAccepted" required />
+        {' '}I accept the Race for the Jersey rules above.
+      </label></p>
+      <p><label>
+        <input type="checkbox" name="paymentTextConsent" required />
+        {' '}I agree to receive a text from Outer Points Productions with
+        payment instructions for Race for the Jersey.
+      </label></p>
+
+      <button type="submit" value="register">Register</button>
+      <p role="status" />
+    </form>
+  )}
+        <a href="/">Back to Outer Points Productions</a>
+      </main>
+    );
+  }
   if(window.location.pathname === '/breaking-point'){
     return <BreakingPointPage />;
   }
