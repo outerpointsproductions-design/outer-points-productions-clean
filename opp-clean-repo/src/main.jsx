@@ -790,27 +790,163 @@ const formData = new FormData(form);
   <button type="submit">Save test registration</button>
 </form>
   )}
-        <fieldset
-  disabled
-  style={{
-    width: '100%',
-    maxWidth: '480px',
-    minWidth: 0,
-    boxSizing: 'border-box',
-    padding: '16px',
-    margin: '16px 0',
-    border: '1px solid #aeb9c8',
-    borderRadius: '12px'
-  }}
->
-          <legend>Viewer registration</legend>
-          <p><label>First name<br /><input type="text" autoComplete="given-name" /></label></p>
-<p><label>Last name<br /><input type="text" autoComplete="family-name" /></label></p>
-<p><label>Email address<br /><input type="email" autoComplete="email" /></label></p>
-<p><label>Leaderboard name<br /><input type="text" /></label></p>
-          <p><label><input type="checkbox" /> I accept the official competition rules.</label></p>
-          <button type="button">Registration not open</button>
-        </fieldset>
+        {window.location.hostname === 'www.outerpointsproductions.com' &&
+  import.meta.env.VITE_RACE_JERSEY_REGISTRATION_OPEN === 'true' &&
+  supabase && (
+    <form
+      aria-labelledby="race-registration-heading"
+      onSubmit={async (event) => {
+        event.preventDefault();
+
+        const form = event.currentTarget;
+        const button = event.nativeEvent.submitter;
+        const action = button?.value || 'register';
+        const fields = new FormData(form);
+        const emailInput = form.elements.namedItem('email');
+        const email = emailInput.value.trim().toLowerCase();
+
+        if (!emailInput.reportValidity()) return;
+        if (button) button.disabled = true;
+
+        const status = form.querySelector('[role="status"]');
+
+        try {
+          if (action === 'send') {
+            const { error } = await supabase.auth.signInWithOtp({
+              email,
+              options: { shouldCreateUser: true },
+            });
+            status.textContent = error
+              ? 'Could not send a code. Please try again shortly.'
+              : 'Check your inbox for your sign-in code.';
+            return;
+          }
+
+          if (action === 'verify') {
+            const token = String(fields.get('emailCode') ?? '').trim();
+            if (!token) {
+              status.textContent = 'Enter the code from your email.';
+              return;
+            }
+
+            const { error } = await supabase.auth.verifyOtp({
+              email,
+              token,
+              type: 'email',
+            });
+            status.textContent = error
+              ? 'That code could not be verified. Request a new code and try again.'
+              : 'Email verified. Complete the form and click Register.';
+            return;
+          }
+
+          const firstName = String(fields.get('firstName') ?? '').trim();
+          const lastName = String(fields.get('lastName') ?? '').trim();
+          const displayName = String(fields.get('displayName') ?? '').trim();
+          const method = String(fields.get('paymentMethod') ?? '');
+          const phone = String(fields.get('paymentPhone') ?? '')
+            .trim()
+            .replace(/[\s().-]/g, '');
+
+          if (
+            !firstName || !lastName || !displayName ||
+            !['PayPal', 'Venmo', 'Cash App', 'Zelle'].includes(method) ||
+            !/^\+?[0-9]{10,15}$/.test(phone) ||
+            !fields.has('rulesAccepted') ||
+            !fields.has('paymentTextConsent')
+          ) {
+            status.textContent =
+              'Complete all fields, enter a valid phone number, and check both boxes.';
+            return;
+          }
+
+          const { data, error: authError } = await supabase.auth.getUser();
+          if (authError || data?.user?.email?.toLowerCase() !== email) {
+            status.textContent = 'Verify the code for this email before registering.';
+            return;
+          }
+
+          const acceptedAt = new Date().toISOString();
+          const { error } = await supabase.from('race_jersey_registrations').insert({
+            user_id: data.user.id,
+            first_name: firstName,
+            last_name: lastName,
+            display_name: displayName,
+            rules_version: 'public-v1',
+            rules_accepted_at: acceptedAt,
+            payment_method: method,
+            payment_phone: phone,
+            payment_text_consent_at: acceptedAt,
+          });
+
+          if (error) {
+            status.textContent = error.code === '23505'
+              ? 'You already have a registration. Your original payment request is still on file.'
+              : 'Could not save your registration. Please try again later.';
+            return;
+          }
+
+          form.reset();
+          status.textContent =
+            'Registration saved. Outer Points Productions will text you the $10 payment instructions for the method you chose.';
+        } catch {
+          status.textContent = 'Something went wrong. Please try again.';
+        } finally {
+          if (button) button.disabled = false;
+        }
+      }}
+    >
+      <h2 id="race-registration-heading">Viewer registration</h2>
+      <p>One-time entry fee of $10. We’ll text you payment instructions.</p>
+
+      <p><label>Email address<br />
+        <input name="email" type="email" autoComplete="email" required />
+      </label></p>
+      <button type="submit" value="send" formNoValidate>Send email code</button>
+
+      <p><label>Email code<br />
+        <input name="emailCode" inputMode="numeric" autoComplete="one-time-code" />
+      </label></p>
+      <button type="submit" value="verify" formNoValidate>Verify email</button>
+
+      <p><label>First name<br />
+        <input name="firstName" autoComplete="given-name" required />
+      </label></p>
+      <p><label>Last name<br />
+        <input name="lastName" autoComplete="family-name" required />
+      </label></p>
+      <p><label>Leaderboard name<br />
+        <input name="displayName" required />
+      </label></p>
+
+      <p><label>Preferred payment method<br />
+        <select name="paymentMethod" defaultValue="" required>
+          <option value="" disabled>Choose a payment method</option>
+          <option value="PayPal">PayPal</option>
+          <option value="Venmo">Venmo</option>
+          <option value="Cash App">Cash App</option>
+          <option value="Zelle">Zelle</option>
+        </select>
+      </label></p>
+
+      <p><label>Phone number for payment instructions<br />
+        <input name="paymentPhone" type="tel" autoComplete="tel" required />
+      </label></p>
+
+      <p><label>
+        <input type="checkbox" name="rulesAccepted" required />
+        {' '}I accept the Race for the Jersey rules above.
+      </label></p>
+      <p><label>
+        <input type="checkbox" name="paymentTextConsent" required />
+        {' '}I agree to receive a text from Outer Points Productions with
+        payment instructions for Race for the Jersey.
+      </label></p>
+
+      <button type="submit" value="register">Register</button>
+      <p role="status" />
+    </form>
+  )}
         <a href="/">Back to Outer Points Productions</a>
       </main>
     );
