@@ -790,7 +790,11 @@ const formData = new FormData(form);
   <button type="submit">Save test registration</button>
 </form>
   )}
-        {window.location.hostname === 'www.outerpointsproductions.com' &&
+        {(
+  window.location.hostname === 'www.outerpointsproductions.com' ||
+  window.location.hostname ===
+    'badger-ko-si-git-19077d-outerpointsproductions-designs-projects.vercel.app'
+) &&
   import.meta.env.VITE_RACE_JERSEY_REGISTRATION_OPEN === 'true' &&
   supabase && (
     <form
